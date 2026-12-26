@@ -4,7 +4,7 @@ import { collection, deleteDoc, doc, getDocs, orderBy, query, setDoc } from "fir
 import {
   Activity, ArrowDownRight, ArrowRight, Bell, BookOpen, CalendarDays, Check,
   ChevronLeft, ChevronRight, CircleHelp, Cloud, Download, Droplets, Flower2,
-  Heart, HeartPulse, LayoutDashboard, Leaf, LockKeyhole, LogOut, Moon,
+  Heart, HeartPulse, LayoutDashboard, LockKeyhole, LogOut,
   Plus, Settings2, ShieldCheck, Sparkles, Sprout, Trash2, TrendingUp, X
 } from "lucide-react";
 import {
