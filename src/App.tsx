@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { onAuthStateChanged, signInWithPopup, signOut, User } from "firebase/auth";
+import { onAuthStateChanged, signInWithPopup, signOut, type User } from "firebase/auth";
 import { collection, getDocs, orderBy, query, setDoc, doc } from "firebase/firestore";
-import { Activity, CalendarDays, ChevronLeft, ChevronRight, CircleUserRound, Cloud, Droplets, HeartPulse, LogOut, Plus, Save, ShieldCheck, Sparkles } from "lucide-react";
+import { Activity, CalendarDays, ChevronLeft, ChevronRight, CircleUserRound, Cloud, Droplets, HeartPulse, LogOut, Save, ShieldCheck, Sparkles } from "lucide-react";
 import { format, parseISO } from "date-fns";
 import { auth, db, firebaseConfigured, googleProvider } from "./firebase";
 
