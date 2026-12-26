@@ -15,7 +15,7 @@ import { auth, db, firebaseConfigured, googleProvider } from "./firebase";
 
 type DailyLog = {
   date: string; flow: string; symptoms: string[]; mood: string; energy: number;
-  pain: number; notes: string; periodStarted: boolean; discharge: string;
+  pain: number; notes: string; periodStarted: boolean; periodEnded: boolean; discharge: string; moodTags: string[]; customSymptoms: string[]; ovulationTest: string; basalTemp: string; ovulationPain: boolean;
 };
 type JournalEntry = { id: string; date: string; title: string; body: string; tag: string };
 type CareEntry = { id: string; date: string; name: string; detail: string; note: string };
@@ -24,9 +24,10 @@ type Tab = "today" | "calendar" | "insights" | "journal" | "care" | "settings";
 const today = format(new Date(), "yyyy-MM-dd");
 const symptomOptions = ["Cramps", "Headache", "Bloating", "Acne", "Breast tenderness", "Fatigue", "Nausea", "Backache", "Digestive changes", "Discharge changes", "Tenderness", "Other"];
 const moods = ["Low", "Anxious", "Irritable", "Okay", "Good", "Great"];
+const moodTags = ["Calm", "Sensitive", "Overwhelmed", "Focused", "Restless", "Motivated", "Tired", "Social", "Withdrawn", "Hopeful", "Frustrated", "Content"];
 const emptyLog = (date: string): DailyLog => ({
   date, flow: "None", symptoms: [], mood: "Okay", energy: 3, pain: 0,
-  notes: "", periodStarted: false, discharge: "Not noted"
+  notes: "", periodStarted: false, periodEnded: false, discharge: "Not noted", moodTags: [], customSymptoms: [], ovulationTest: "Not tested", basalTemp: "", ovulationPain: false
 });
 
 const navItems: { id: Tab; label: string; icon: typeof LayoutDashboard; sub: string }[] = [
@@ -60,6 +61,7 @@ export default function App() {
   const [careNote, setCareNote] = useState("");
   const [showJournalForm, setShowJournalForm] = useState(false);
   const [showCareForm, setShowCareForm] = useState(false);
+  const [customSymptom, setCustomSymptom] = useState("");
 
   const log = logs.find(item => item.date === date) ?? emptyLog(date);
   const updateLog = (patch: Partial<DailyLog>) => {
@@ -162,8 +164,8 @@ export default function App() {
   }
 
   function exportRecords() {
-    const rows = [["date", "period_started", "flow", "symptoms", "mood", "energy", "pain", "discharge", "notes"],
-      ...logs.map(item => [item.date, String(item.periodStarted), item.flow, item.symptoms.join("; "), item.mood, String(item.energy), String(item.pain), item.discharge, item.notes])];
+    const rows = [["date", "period_started", "period_ended", "flow", "symptoms", "custom_symptoms", "mood", "mood_tags", "energy", "pain", "discharge", "ovulation_test", "basal_temperature", "ovulation_pain", "notes"],
+      ...logs.map(item => [item.date, String(item.periodStarted), String(item.periodEnded || false), item.flow, item.symptoms.join("; "), (item.customSymptoms || []).join("; "), item.mood, (item.moodTags || []).join("; "), String(item.energy), String(item.pain), item.discharge, item.ovulationTest || "Not tested", item.basalTemp || "", String(item.ovulationPain || false), item.notes])];
     const csv = rows.map(row => row.map(value => '"' + value.replaceAll('"', '""') + '"').join(",")).join("\n");
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
     const anchor = document.createElement("a"); anchor.href = url; anchor.download = "flo-cycle-records.csv"; anchor.click(); URL.revokeObjectURL(url);
@@ -174,7 +176,11 @@ export default function App() {
   const averageCycle = cycleIntervals.length ? Math.round(cycleIntervals.reduce((sum, value) => sum + value, 0) / cycleIntervals.length) : cycleLength;
   const lastStart = periodStarts.at(-1);
   const nextEstimate = lastStart ? format(new Date(parseISO(lastStart).getTime() + averageCycle * 86400000), "d MMM") : "Not enough data";
-  const cycleDay = lastStart ? differenceInCalendarDays(parseISO(today), parseISO(lastStart)) + 1 : null;
+  const cycleDay = lastStart ? differenceInCalendarDays(parseISO(date), parseISO(lastStart)) + 1 : null;
+  const estimatedOvulationDay = Math.max(8, averageCycle - 14);
+  const fertileWindowStart = estimatedOvulationDay - 5;
+  const phaseLabel = cycleDay === null || cycleDay < 1 ? "Log a period start to see your cycle phase" : cycleDay <= periodLength ? "Menstrual phase · estimated" : cycleDay < fertileWindowStart ? "Follicular phase · estimated" : cycleDay <= estimatedOvulationDay + 1 ? "Around ovulation · estimated" : "Luteal phase · estimated";
+  const ovulationEstimate = lastStart && cycleIntervals.length >= 1 ? format(new Date(parseISO(lastStart).getTime() + (estimatedOvulationDay - 1) * 86400000), "d MMM") : "More cycle history needed";
   const monthDays = eachDayOfInterval({ start: startOfMonth(month), end: endOfMonth(month) });
   const leadingDays = (startOfMonth(month).getDay() + 6) % 7;
   const recentLogs = logs.slice(0, 5);
