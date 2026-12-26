@@ -181,6 +181,7 @@ export default function App() {
   const fertileWindowStart = estimatedOvulationDay - 5;
   const phaseLabel = cycleDay === null || cycleDay < 1 ? "Log a period start to see your cycle phase" : cycleDay <= periodLength ? "Menstrual phase · estimated" : cycleDay < fertileWindowStart ? "Follicular phase · estimated" : cycleDay <= estimatedOvulationDay + 1 ? "Around ovulation · estimated" : "Luteal phase · estimated";
   const ovulationEstimate = lastStart && periodStarts.length >= 3 ? format(new Date(parseISO(lastStart).getTime() + (estimatedOvulationDay - 1) * 86400000), "d MMM") : "More cycle history needed";
+  const fertileWindowEstimate = lastStart && periodStarts.length >= 3 ? format(new Date(parseISO(lastStart).getTime() + (fertileWindowStart - 1) * 86400000), "d MMM") + " – " + format(new Date(parseISO(lastStart).getTime() + estimatedOvulationDay * 86400000), "d MMM") : "Building your history";
   const monthDays = eachDayOfInterval({ start: startOfMonth(month), end: endOfMonth(month) });
   const leadingDays = (startOfMonth(month).getDay() + 6) % 7;
   const recentLogs = logs.slice(0, 5);
@@ -226,7 +227,7 @@ export default function App() {
           <div className="cycle-stat"><div className="stat-ring"><div><strong>{averageCycle}</strong><small>DAY AVG.</small></div></div><span className="eyebrow">AVERAGE CYCLE</span><b>Next estimated start: {periodStarts.length >= 3 ? nextEstimate : "Building your history"}</b><small>Estimates are informational, not medical advice.</small></div>
         </section>
 
-        <section className="phase-summary"><div><span className="eyebrow">YOUR CURRENT CYCLE PHASE</span><h3>{phaseLabel}</h3><p>Based on your logged period dates and saved cycle-length estimate.</p></div><div className="phase-estimate"><span>ESTIMATED OVULATION</span><b>{ovulationEstimate}</b><small>Calendar estimate only · not confirmation</small></div><div className="phase-estimate"><span>ESTIMATED FERTILE WINDOW</span><b>{lastStart && periodStarts.length >= 3 ? `Cycle days ${fertileWindowStart}–${estimatedOvulationDay + 1}` : "Building your history"}</b><small>Not suitable for contraception decisions</small></div></section><section className="checkin-section" id="today-checkin">
+        <section className="phase-summary"><div><span className="eyebrow">YOUR CURRENT CYCLE PHASE</span><h3>{phaseLabel}</h3><p>Based on your logged period dates and saved cycle-length estimate.</p></div><div className="phase-estimate"><span>ESTIMATED OVULATION</span><b>{ovulationEstimate}</b><small>Calendar estimate only · not confirmation</small></div><div className="phase-estimate"><span>ESTIMATED FERTILE WINDOW</span><b>{fertileWindowEstimate}</b><small>Not suitable for contraception decisions</small></div></section><section className="checkin-section" id="today-checkin">
           <div className="section-intro"><p className="eyebrow">02 — THE DAILY CHECK-IN</p><h2>How is today <em>feeling?</em></h2><p>A few small notes can make patterns easier to spot later.</p></div>
           <div className="checkin-layout">
             <div className="checkin-main">
