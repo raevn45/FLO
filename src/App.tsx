@@ -218,33 +218,53 @@ export default function App() {
       <div className="workspace-top"><div className="breadcrumb">YOUR SPACE <span>/</span> {navItems.find(item => item.id === tab)?.label}</div><div className="top-date">{format(new Date(), "EEEE, d MMMM yyyy")}</div></div>
 
       {tab === "today" && <div className="page page-today">
-        <section className="opening-scene">
-          <div className="opening-copy"><p className="eyebrow">A LITTLE MORE IN TUNE <span>✳</span></p><h1>Your cycle is<br/><em>part of your story.</em></h1><p>Some days are loud. Some are subtle. FLO g      {tab === "today" && <div className="page page-today">
         <section className="today-masthead">
           <div className="masthead-copy">
             <p className="eyebrow">YOUR DAILY SPACE · {format(new Date(), "d MMMM").toUpperCase()}</p>
             <h1>Know your rhythm.<br/><em>Not just the date.</em></h1>
             <p>One place for your cycle, your patterns, and the details that make each day feel different.</p>
-            <div className="masthead-actions"><button className="button button-dark" onClick={() => document.getElementById("today-checkin")?.scrollIntoView({ behavior: "smooth" })}>Log today <ArrowDownRight size={16}/></button><button className="text-link" onClick={() => setTab("calendar")}>Open cycle calendar <ArrowRight size={16}/></button></div>
+            <div className="masthead-actions">
+              <button className="button button-dark" onClick={() => document.getElementById("today-checkin")?.scrollIntoView({ behavior: "smooth" })}>Log today <ArrowDownRight size={16}/></button>
+              <button className="text-link" onClick={() => setTab("calendar")}>Open cycle calendar <ArrowRight size={16}/></button>
+            </div>
           </div>
           <div className="cycle-orbit-card">
             <div className="orbit-kicker">YOUR CYCLE · ESTIMATED</div>
-            <div className="cycle-orbit"><div className="orbit-track"/><div className="orbit-progress" style={{ "--cycle-progress": ((cycleDay || 1) / Math.max(averageCycle, 1) * 100) + "%" } as CSSProperties}/><div className="orbit-core"><span>DAY</span><strong>{cycleDay && cycleDay > 0 ? cycleDay : "—"}</strong><small>OF ~{averageCycle}</small></div><span className="orbit-dot orbit-dot-a"/><span className="orbit-dot orbit-dot-b"/><span className="orbit-dot orbit-dot-c"/></div>
-            <div className="orbit-phase">{phaseLabel}</div><div className="orbit-caption">{cycleIntervals.length ? "Based on " + cycleIntervals.length + " recorded cycle interval" + (cycleIntervals.length === 1 ? "" : "s") : "Using your saved cycle-length estimate until more starts are logged."}<br/>{lastStart ? "Last period start · " + format(parseISO(lastStart), "d MMM yyyy") : "Log your first period start to begin."}</div>
+            <div className="cycle-orbit">
+              <div className="orbit-track"/>
+              <div className="orbit-progress" style={{ "--cycle-progress": ((cycleDay || 1) / Math.max(averageCycle, 1) * 100) + "%" } as CSSProperties}/>
+              <div className="orbit-core"><span>DAY</span><strong>{cycleDay && cycleDay > 0 ? cycleDay : "—"}</strong><small>OF ~{averageCycle}</small></div>
+              <span className="orbit-dot orbit-dot-a"/><span className="orbit-dot orbit-dot-b"/><span className="orbit-dot orbit-dot-c"/>
+            </div>
+            <div className="orbit-phase">{phaseLabel}</div>
+            <div className="orbit-caption">{cycleIntervals.length ? "Based on " + cycleIntervals.length + " recorded cycle interval" + (cycleIntervals.length === 1 ? "" : "s") : "Using your saved cycle-length estimate until more starts are logged."}<br/>{lastStart ? "Last period start · " + format(parseISO(lastStart), "d MMM yyyy") : "Log your first period start to begin."}</div>
           </div>
           <div className="masthead-index"><span>01 / TODAY</span><span>SCROLL TO EXPLORE ↓</span></div>
         </section>
         <section className="cycle-overview">
-          <div className="overview-heading"><div><p className="eyebrow">THE BIGGER PICTURE</p><h2>Your cycle, <em>in context.</em></h2></div><div className="date-controls"><button className="round-button" onClick={() => setDate(format(new Date(parseISO(date).getTime() - 86400000), "yyyy-MM-dd"))}><ChevronLeft size={16}/></button><button className="round-button" onClick={() => setDate(format(new Date(parseISO(date).getTime() + 86400000), "yyyy-MM-dd"))}><ChevronRight size={16}/></button><button className="today-button" onClick={() => setDate(today)}>Today</button></div></div>
+          <div className="overview-heading">
+            <div><p className="eyebrow">THE BIGGER PICTURE</p><h2>Your cycle, <em>in context.</em></h2></div>
+            <div className="date-controls">
+              <button className="round-button" onClick={() => setDate(format(new Date(parseISO(date).getTime() - 86400000), "yyyy-MM-dd"))}><ChevronLeft size={16}/></button>
+              <button className="round-button" onClick={() => setDate(format(new Date(parseISO(date).getTime() + 86400000), "yyyy-MM-dd"))}><ChevronRight size={16}/></button>
+              <button className="today-button" onClick={() => setDate(today)}>Today</button>
+            </div>
+          </div>
           <div className="overview-grid">
             <article className="overview-feature"><span className="eyebrow">SELECTED DAY</span><strong>{format(parseISO(date), "d")}</strong><div><b>{format(parseISO(date), "MMMM yyyy")}</b><small>{format(parseISO(date), "EEEE")}</small></div></article>
             <article className="overview-stat"><span className="eyebrow">AVERAGE CYCLE</span><strong>{cycleIntervals.length ? averageCycle : "—"}<small>days</small></strong><p>{cycleIntervals.length ? "Calculated from your logged starts." : "Personal average appears as you log cycles."}</p></article>
             <article className="overview-stat"><span className="eyebrow">NEXT PERIOD ESTIMATE</span><strong>{periodStarts.length >= 2 ? nextEstimate : "—"}</strong><p>{periodStarts.length >= 2 ? "Based on your recent cycle intervals." : "More history needed for a useful estimate."}</p></article>
             <article className="overview-stat"><span className="eyebrow">PERIODS LOGGED</span><strong>{periodStarts.length}</strong><p>{periodStarts.length < 3 ? "Keep recording start dates to improve estimates." : "Your cycle history is building."}</p></article>
           </div>
-          <div className="phase-ribbon"><div><span className="phase-spark">✳</span><div><span className="eyebrow">PHASE ESTIMATE FOR {format(parseISO(date), "d MMM").toUpperCase()}</span><b>{phaseLabel}</b></div></div><div className="phase-ribbon-detail"><span>OVULATION ESTIMATE</span><b>{ovulationEstimate}</b></div><div className="phase-ribbon-detail"><span>ESTIMATED FERTILE WINDOW</span><b>{fertileWindowEstimate}</b></div><p>Calendar-based estimates only. Ovulation is not confirmed by cycle dates.</p></div>
+          <div className="phase-ribbon">
+            <div><span className="phase-spark">✳</span><div><span className="eyebrow">PHASE ESTIMATE FOR {format(parseISO(date), "d MMM").toUpperCase()}</span><b>{phaseLabel}</b></div></div>
+            <div className="phase-ribbon-detail"><span>OVULATION ESTIMATE</span><b>{ovulationEstimate}</b></div>
+            <div className="phase-ribbon-detail"><span>ESTIMATED FERTILE WINDOW</span><b>{fertileWindowEstimate}</b></div>
+            <p>Calendar-based estimates only. Ovulation is not confirmed by cycle dates.</p>
+          </div>
         </section>
-t later.</p></div>
+        <section className="checkin-section" id="today-checkin">
+          <div className="section-intro"><p className="eyebrow">YOUR DAILY CHECK-IN</p><h2>What is today <em>like?</em></h2><p>Choose what feels relevant. You can leave anything blank.</p></div>
           <div className="checkin-layout">
             <div className="checkin-main">
               <div className="form-block"><div className="block-heading"><span>01</span><div><h3>Period & flow</h3><p>Only record what applies today.</p></div><Droplets/></div><label className="switch-row"><input type="checkbox" checked={log.periodStarted} onChange={event => updateLog({ periodStarted: event.target.checked, flow: event.target.checked && log.flow === "None" ? "Medium" : log.flow })}/><span className="switch-ui"/><span><b>Period started today</b><small>Mark the first day of your period.</small></span></label><div className="input-group"><label>Flow</label><div className="pill-options">{["None", "Spotting", "Light", "Medium", "Heavy"].map(value => <button key={value} className={log.flow === value ? "pill-option chosen" : "pill-option"} onClick={() => updateLog({ flow: value })}>{value}</button>)}</div></div><label className="switch-row"><input type="checkbox" checked={log.periodEnded || false} onChange={event => updateLog({ periodEnded: event.target.checked })}/><span className="switch-ui"/><span><b>Period ended today</b><small>Mark the last day of bleeding.</small></span></label></div>
