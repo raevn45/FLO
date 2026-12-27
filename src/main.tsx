@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import ReactDOM from "react-dom/client";
 import { onAuthStateChanged, type User } from "firebase/auth";
 import App from "./App";
-import Landing from "./Landing";
+import Landing from "./landing";
 import { auth, firebaseConfigured } from "./firebase";
 import "./styles.css";
 
