@@ -51,7 +51,7 @@
 
 
 /* FLO editorial redesign: responsive top navigation + cycle-first home */
-:root{--ink:#302630;--muted:#82737d;--paper:#faf7f1;--cream:#fffdf9;--berry:#76536d;--rose:#eadde4;--line:#e9e0dc;--serif:"Cormorant Garamond",Georgia,serif}
+:root{--ink:#302630;--muted:#82737d;--paper:#faf7f1;--cream:#fffdf9;--berry:#76536d;--rose:#eadde4;--line:#e9e0dc;--serif:"Playfair Display",Georgia,serif}
 html{scroll-behavior:smooth}
 body{background:var(--paper);color:var(--ink)}
 .flo-app.redesign-shell{min-height:100vh;background:var(--paper)}
@@ -60,7 +60,7 @@ body{background:var(--paper);color:var(--ink)}
 .brand-lockup>span:last-child>span{color:#a87992}
 .brand-symbol{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#79586f;color:#fff8f4;font:italic 26px var(--serif)}
 .top-navigation{display:flex;align-items:center;gap:5px;flex:1}
-.top-nav-link{height:42px;display:flex;align-items:center;gap:9px;padding:0 14px;border:0;border-radius:3px;background:transparent;color:#887b83;font:500 11px Manrope;transition:background .2s,color .2s}
+.top-nav-link{position:relative;height:42px;display:flex;align-items:center;gap:9px;padding:0 14px;border:0;border-radius:3px;background:transparent;color:#887b83;font:500 11px Manrope;transition:background .2s,color .2s}
 .top-nav-link:hover{background:#f0e8e9;color:#65465c}
 .top-nav-link.active{background:#eee3e9;color:#704b65}
 .top-nav-link.active:after{content:"";height:2px;background:#986e87;position:absolute;align-self:flex-end;margin-bottom:0;width:18px}
