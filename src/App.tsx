@@ -173,10 +173,17 @@ export default function App() {
 
   const periodStarts = useMemo(() => logs.filter(item => item.periodStarted).map(item => item.date).sort(), [logs]);
   const cycleIntervals = useMemo(() => periodStarts.slice(1).map((item, index) => differenceInCalendarDays(parseISO(item), parseISO(periodStarts[index]))).filter(value => value > 0 && value < 100), [periodStarts]);
-  const averageCycle = cycleIntervals.length ? Math.round(cycleIntervals.reduce((sum, value) => sum + value, 0) / cycleIntervals.length) : cycleLength;
+  const recentIntervals = cycleIntervals.slice(-6).slice().sort((a, b) => a - b);
+  const personalAverage = recentIntervals.length
+    ? recentIntervals.length % 2
+      ? recentIntervals[Math.floor(recentIntervals.length / 2)]
+      : Math.round((recentIntervals[recentIntervals.length / 2 - 1] + recentIntervals[recentIntervals.length / 2]) / 2)
+    : null;
+  const averageCycle = personalAverage ?? cycleLength;
   const lastStart = periodStarts.at(-1);
   const nextEstimate = lastStart ? format(new Date(parseISO(lastStart).getTime() + averageCycle * 86400000), "d MMM") : "Not enough data";
-  const cycleDay = lastStart ? differenceInCalendarDays(parseISO(date), parseISO(lastStart)) + 1 : null;
+  const daysFromLastStart = lastStart ? differenceInCalendarDays(parseISO(date), parseISO(lastStart)) : null;
+  const cycleDay = daysFromLastStart === null || daysFromLastStart < 0 ? null : (daysFromLastStart % averageCycle) + 1;
   const estimatedOvulationDay = Math.max(8, averageCycle - 14);
   const fertileWindowStart = estimatedOvulationDay - 5;
   const phaseLabel = cycleDay === null || cycleDay < 1 ? "Log a period start to see your cycle phase" : cycleDay <= periodLength ? "Menstrual phase · estimated" : cycleDay < fertileWindowStart ? "Follicular phase · estimated" : cycleDay <= estimatedOvulationDay + 1 ? "Around ovulation · estimated" : "Luteal phase · estimated";
@@ -196,39 +203,43 @@ export default function App() {
 
   if (!user) return <main className="auth-screen"><div className="auth-art"><div className="auth-orbit orbit-a"/><div className="auth-orbit orbit-b"/><div className="auth-stamp">YOUR BODY<br/>YOUR NOTES<br/>YOUR PACE</div><span className="auth-flower">✳</span></div><section className="auth-panel"><span className="wordmark">flo<span>.</span></span><p className="eyebrow">A PRIVATE SPACE TO NOTICE</p><h1>Get to know<br/><em>your rhythm.</em></h1><p>Track the details, keep the context, and build a picture of your cycle over time. No judgement. No noise.</p><button className="button button-dark" onClick={login}>Continue with Google <ArrowRight size={16}/></button><div className="auth-foot"><ShieldCheck size={15}/> Your records are stored in your private account.</div>{status && <p className="form-status">{status}</p>}</section></main>;
 
-  return <div className="flo-app">
-    <aside className="rail">
+  return <div className="flo-app redesign-shell">
+    <header className="app-header">
       <button className="brand-lockup" onClick={() => setTab("today")} aria-label="FLO home"><span className="brand-symbol">f</span><span>flo<span>.</span></span></button>
-      <div className="rail-caption">YOUR SPACE</div>
-      <nav className="rail-nav">{navItems.map(item => {
-        const Icon = item.icon;
-        return <button key={item.id} className={tab === item.id ? "rail-link active" : "rail-link"} onClick={() => setTab(item.id)}><Icon size={18}/><span>{item.label}</span>{tab === item.id && <i/>}</button>;
-      })}</nav>
-      <div className="rail-bottom"><div className="privacy-chip"><LockKeyhole size={15}/><span>Private by design</span></div><button className="account-button" onClick={() => auth && signOut(auth)}><span className="avatar">{(user.displayName || user.email || "F").slice(0, 1).toUpperCase()}</span><span className="account-copy"><b>{user.displayName || "Your account"}</b><small>Sign out</small></span><LogOut size={15}/></button></div>
-    </aside>
-
+      <nav className="top-navigation" aria-label="Main navigation">{navItems.map(item => { const Icon = item.icon; return <button key={item.id} className={tab === item.id ? "top-nav-link active" : "top-nav-link"} onClick={() => setTab(item.id)}><Icon size={16}/><span>{item.label}</span></button>; })}</nav>
+      <div className="header-account"><span className="cloud-status"><Cloud size={14}/> Private</span><button className="account-button" onClick={() => auth && signOut(auth)} title="Sign out"><span className="avatar">{(user.displayName || user.email || "F").slice(0, 1).toUpperCase()}</span><LogOut size={15}/></button></div>
+    </header>
     <main className="workspace">
-      <header className="workspace-top"><div className="breadcrumb">FLO <span>/</span> {navItems.find(item => item.id === tab)?.label}</div><div className="top-right"><span className="cloud-status"><Cloud size={14}/> Private account</span><span className="top-date">{format(new Date(), "EEEE, d MMM")}</span></div></header>
+      <div className="workspace-top"><div className="breadcrumb">YOUR SPACE <span>/</span> {navItems.find(item => item.id === tab)?.label}</div><div className="top-date">{format(new Date(), "EEEE, d MMMM yyyy")}</div></div>
 
       {tab === "today" && <div className="page page-today">
         <section className="opening-scene">
-          <div className="opening-copy"><p className="eyebrow">A LITTLE MORE IN TUNE <span>✳</span></p><h1>Your cycle is<br/><em>part of your story.</em></h1><p>Some days are loud. Some are subtle. FLO gives you a place to notice all of it, one day at a time.</p><button className="text-link" onClick={() => document.getElementById("today-checkin")?.scrollIntoView({ behavior: "smooth" })}>Go to today's check-in <ArrowDownRight size={17}/></button></div>
-          <div className="opening-visual"><div className="orbit orbit-1"/><div className="orbit orbit-2"/><div className="orbit orbit-3"/><div className="visual-center"><Flower2 size={54} strokeWidth={1}/><span>in bloom<br/>in your time</span></div><span className="orbit-note note-one">notice</span><span className="orbit-note note-two">understand</span><span className="orbit-note note-three">care</span></div>
-          <div className="scene-footer"><span>01 — YOUR DAILY SPACE</span><span>SCROLL TO EXPLORE ↓</span></div>
+          <div className="opening-copy"><p className="eyebrow">A LITTLE MORE IN TUNE <span>✳</span></p><h1>Your cycle is<br/><em>part of your story.</em></h1><p>Some days are loud. Some are subtle. FLO g      {tab === "today" && <div className="page page-today">
+        <section className="today-masthead">
+          <div className="masthead-copy">
+            <p className="eyebrow">YOUR DAILY SPACE · {format(new Date(), "d MMMM").toUpperCase()}</p>
+            <h1>Know your rhythm.<br/><em>Not just the date.</em></h1>
+            <p>One place for your cycle, your patterns, and the details that make each day feel different.</p>
+            <div className="masthead-actions"><button className="button button-dark" onClick={() => document.getElementById("today-checkin")?.scrollIntoView({ behavior: "smooth" })}>Log today <ArrowDownRight size={16}/></button><button className="text-link" onClick={() => setTab("calendar")}>Open cycle calendar <ArrowRight size={16}/></button></div>
+          </div>
+          <div className="cycle-orbit-card">
+            <div className="orbit-kicker">YOUR CYCLE · ESTIMATED</div>
+            <div className="cycle-orbit"><div className="orbit-track"/><div className="orbit-progress" style={{ "--cycle-progress": ((cycleDay || 1) / Math.max(averageCycle, 1) * 100) + "%" } as React.CSSProperties}/><div className="orbit-core"><span>DAY</span><strong>{cycleDay && cycleDay > 0 ? cycleDay : "—"}</strong><small>OF ~{averageCycle}</small></div><span className="orbit-dot orbit-dot-a"/><span className="orbit-dot orbit-dot-b"/><span className="orbit-dot orbit-dot-c"/></div>
+            <div className="orbit-phase">{phaseLabel}</div><div className="orbit-caption">{lastStart ? "Last logged period start · " + format(parseISO(lastStart), "d MMM yyyy") : "Log your first period start to begin."}</div>
+          </div>
+          <div className="masthead-index"><span>01 / TODAY</span><span>SCROLL TO EXPLORE ↓</span></div>
         </section>
-
-        <section className="context-strip">
-          <div><span className="eyebrow">TODAY'S DATE</span><b>{format(parseISO(date), "EEEE, d MMMM yyyy")}</b></div>
-          <div className="date-controls"><button className="round-button" onClick={() => setDate(format(new Date(parseISO(date).getTime() - 86400000), "yyyy-MM-dd"))}><ChevronLeft size={16}/></button><button className="round-button" onClick={() => setDate(format(new Date(parseISO(date).getTime() + 86400000), "yyyy-MM-dd"))}><ChevronRight size={16}/></button><button className="today-button" onClick={() => setDate(today)}>Back to today</button></div>
+        <section className="cycle-overview">
+          <div className="overview-heading"><div><p className="eyebrow">THE BIGGER PICTURE</p><h2>Your cycle, <em>in context.</em></h2></div><div className="date-controls"><button className="round-button" onClick={() => setDate(format(new Date(parseISO(date).getTime() - 86400000), "yyyy-MM-dd"))}><ChevronLeft size={16}/></button><button className="round-button" onClick={() => setDate(format(new Date(parseISO(date).getTime() + 86400000), "yyyy-MM-dd"))}><ChevronRight size={16}/></button><button className="today-button" onClick={() => setDate(today)}>Today</button></div></div>
+          <div className="overview-grid">
+            <article className="overview-feature"><span className="eyebrow">SELECTED DAY</span><strong>{format(parseISO(date), "d")}</strong><div><b>{format(parseISO(date), "MMMM yyyy")}</b><small>{format(parseISO(date), "EEEE")}</small></div></article>
+            <article className="overview-stat"><span className="eyebrow">AVERAGE CYCLE</span><strong>{cycleIntervals.length ? averageCycle : "—"}<small>days</small></strong><p>{cycleIntervals.length ? "Calculated from your logged starts." : "Personal average appears as you log cycles."}</p></article>
+            <article className="overview-stat"><span className="eyebrow">NEXT PERIOD ESTIMATE</span><strong>{periodStarts.length >= 2 ? nextEstimate : "—"}</strong><p>{periodStarts.length >= 2 ? "Based on your recent cycle intervals." : "More history needed for a useful estimate."}</p></article>
+            <article className="overview-stat"><span className="eyebrow">PERIODS LOGGED</span><strong>{periodStarts.length}</strong><p>{periodStarts.length < 3 ? "Keep recording start dates to improve estimates." : "Your cycle history is building."}</p></article>
+          </div>
+          <div className="phase-ribbon"><div><span className="phase-spark">✳</span><div><span className="eyebrow">PHASE ESTIMATE FOR {format(parseISO(date), "d MMM").toUpperCase()}</span><b>{phaseLabel}</b></div></div><div className="phase-ribbon-detail"><span>OVULATION ESTIMATE</span><b>{ovulationEstimate}</b></div><div className="phase-ribbon-detail"><span>ESTIMATED FERTILE WINDOW</span><b>{fertileWindowEstimate}</b></div><p>Calendar-based estimates only. Ovulation is not confirmed by cycle dates.</p></div>
         </section>
-
-        <section className="cycle-feature">
-          <div className="cycle-feature-copy"><p className="eyebrow">YOUR CYCLE, IN CONTEXT</p><h2>{cycleDay ? <>Day <em>{cycleDay}</em> of your cycle</> : <>Your cycle<br/><em>starts here.</em></>}</h2><p>{periodStarts.length >= 3 ? "Your estimates are based on the dates you've logged. Every cycle can vary." : "Log period starts over time and FLO can begin showing your personal patterns. Estimates need a few records to become useful."}</p><button className="text-link" onClick={() => setTab("calendar")}>Explore your calendar <ArrowRight size={16}/></button></div>
-          <div className="cycle-stat"><div className="stat-ring"><div><strong>{averageCycle}</strong><small>DAY AVG.</small></div></div><span className="eyebrow">AVERAGE CYCLE</span><b>Next estimated start: {periodStarts.length >= 3 ? nextEstimate : "Building your history"}</b><small>Estimates are informational, not medical advice.</small></div>
-        </section>
-
-        <section className="phase-summary"><div><span className="eyebrow">YOUR CURRENT CYCLE PHASE</span><h3>{phaseLabel}</h3><p>Based on your logged period dates and saved cycle-length estimate.</p></div><div className="phase-estimate"><span>ESTIMATED OVULATION</span><b>{ovulationEstimate}</b><small>Calendar estimate only · not confirmation</small></div><div className="phase-estimate"><span>ESTIMATED FERTILE WINDOW</span><b>{fertileWindowEstimate}</b><small>Not suitable for contraception decisions</small></div></section><section className="checkin-section" id="today-checkin">
-          <div className="section-intro"><p className="eyebrow">02 — THE DAILY CHECK-IN</p><h2>How is today <em>feeling?</em></h2><p>A few small notes can make patterns easier to spot later.</p></div>
+t later.</p></div>
           <div className="checkin-layout">
             <div className="checkin-main">
               <div className="form-block"><div className="block-heading"><span>01</span><div><h3>Period & flow</h3><p>Only record what applies today.</p></div><Droplets/></div><label className="switch-row"><input type="checkbox" checked={log.periodStarted} onChange={event => updateLog({ periodStarted: event.target.checked, flow: event.target.checked && log.flow === "None" ? "Medium" : log.flow })}/><span className="switch-ui"/><span><b>Period started today</b><small>Mark the first day of your period.</small></span></label><div className="input-group"><label>Flow</label><div className="pill-options">{["None", "Spotting", "Light", "Medium", "Heavy"].map(value => <button key={value} className={log.flow === value ? "pill-option chosen" : "pill-option"} onClick={() => updateLog({ flow: value })}>{value}</button>)}</div></div><label className="switch-row"><input type="checkbox" checked={log.periodEnded || false} onChange={event => updateLog({ periodEnded: event.target.checked })}/><span className="switch-ui"/><span><b>Period ended today</b><small>Mark the last day of bleeding.</small></span></label></div>
