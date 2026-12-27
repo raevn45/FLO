@@ -191,7 +191,7 @@
   .scene-overline{font-size:17px}
   .scene-facts{margin:22px 0;gap:12px}
   .scene-note{font-size:9px;margin-top:20px}
-  .journey-stage{order:0;position:sticky;top:66px;z-index:5;height:47svh;min-height:290px;max-height:430px;width:100%;padding:0;margin:0 0 -12px;pointer-events:none}
+  .journey-stage{order:-1;position:sticky;top:66px;z-index:5;height:47svh;min-height:290px;max-height:430px;width:100%;padding:0;margin:0 0 -12px;pointer-events:none}
   .stage-backdrop{height:100%;width:100%;border-radius:48% 48% 2px 2px / 19% 19% 2px 2px;box-shadow:0 16px 45px rgba(48,57,44,.1)}
   .stage-grid{background-size:32px 32px}
   .cycle-artwork{width:min(75%,310px)}
@@ -238,3 +238,8 @@
   .flo-landing *, .flo-landing *:before,.flo-landing *:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
   .cycle-artwork{transform:none!important}
 }
+
+.landing-loading{min-height:100svh;display:grid;place-items:center;position:relative;background:#f6f1e9;color:#263c32;overflow:hidden}
+.loading-mark{font:italic 48px "Playfair Display",Georgia,serif;z-index:1}
+.loading-orbit{position:absolute;width:180px;height:180px;border:1px solid rgba(118,81,95,.22);border-radius:50%;animation:landing-orbit 8s linear infinite}
+.loading-orbit:after{content:"";position:absolute;top:15px;right:13px;width:9px;height:9px;background:#a97988;border-radius:50%}
