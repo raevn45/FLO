@@ -56,8 +56,9 @@ export default function Landing() {
   };
   const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
   const monthLabel = month === 0 ? "October" : month > 0 ? "November" : "September";
-  const monthOffset = month === 0 ? 0 : month > 0 ? 3 : -2;
-  const calendarDays = Array.from({ length: 35 }, (_, i) => i - 2);
+  const monthOffset = month === 0 ? 3 : month > 0 ? 6 : 1;
+  const daysInMonth = month > 0 ? 30 : month < 0 ? 30 : 31;
+  const calendarDays = Array.from({ length: 42 }, (_, i) => i);
   const moodColor = moods.find(item => item.name === mood)?.color || "#a7b99f";
 
   return <motion.main ref={page} className="lp" style={{ backgroundColor: sceneTone }} onPointerMove={onPointer}>
@@ -133,7 +134,7 @@ export default function Landing() {
       <div className="lp-calendar-copy"><p className="lp-kicker">A place for the details</p><h2>See the month.<br /><em>Keep the nuance.</em></h2><p>A calendar that makes room for your logs, not just a predicted start date. Tap a day in this preview to see how a simple daily note might look.</p><div className="lp-calendar-legend"><span><i className="dot-period" /> Period log</span><span><i className="dot-note" /> Daily note</span><span><i className="dot-estimate" /> Estimate</span></div></div>
       <div className="lp-calendar-card"><div className="lp-cal-top"><span>YOUR CYCLE CALENDAR</span><span>DEMO / 02</span></div>
         <div className="lp-cal-month"><button onClick={() => setMonth(m => Math.max(-1,m-1))} aria-label="Previous month"><ChevronLeft size={18} /></button><strong>{monthLabel} <small>2026</small></strong><button onClick={() => setMonth(m => Math.min(1,m+1))} aria-label="Next month"><ChevronRight size={18} /></button></div>
-        <div className="lp-cal-grid">{["M","T","W","T","F","S","S"].map((d,i)=><span className="lp-cal-weekday" key={d+i}>{d}</span>)}{calendarDays.map((day,i)=>{const date=day+1+monthOffset;const valid=date>0&&date<=31;const marked=valid&&[3,4,5,6].includes(date)&&month===0;const estimated=valid&&[17,18,19].includes(date)&&month===0;return <button key={i} disabled={!valid} className={(valid?"":"outside ") +(selectedDay===date&&valid?"chosen ":"") +(marked?"period ":"") +(estimated?"estimate ":"") +(valid&&[9,12,22].includes(date)?"has-note":"")} onClick={()=>valid&&setSelectedDay(date)}>{valid?date:""}</button>;})}</div>
+        <div className="lp-cal-grid">{["M","T","W","T","F","S","S"].map((d,i)=><span className="lp-cal-weekday" key={d+i}>{d}</span>)}{calendarDays.map((day,i)=>{const date=day-monthOffset+1;const valid=date>0&&date<=daysInMonth;const marked=valid&&[3,4,5,6].includes(date)&&month===0;const estimated=valid&&[17,18,19].includes(date)&&month===0;return <button key={i} disabled={!valid} className={(valid?"":"outside ") +(selectedDay===date&&valid?"chosen ":"") +(marked?"period ":"") +(estimated?"estimate ":"") +(valid&&[9,12,22].includes(date)?"has-note":"")} onClick={()=>valid&&setSelectedDay(date)}>{valid?date:""}</button>;})}</div>
         <div className="lp-cal-selected"><div><span className="lp-field-label">SELECTED DAY</span><strong>{selectedDay} {monthLabel}</strong></div><p>{selectedDay===4&&month===0?"Period log · Flow recorded":selectedDay===18&&month===0?"Estimated window · Not confirmed":"Daily log · Add your observations"}</p><ArrowUpRight size={17} /></div><div className="lp-cal-bottom"><span>ESTIMATES ARE JUST THAT: ESTIMATES.</span><CircleHelp size={14} /></div>
       </div>
     </section>
