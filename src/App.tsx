@@ -183,7 +183,7 @@ export default function App() {
   const lastStart = periodStarts.at(-1);
   const daysSinceLatestStart = lastStart ? differenceInCalendarDays(parseISO(today), parseISO(lastStart)) : null;
   const projectedCyclesAhead = daysSinceLatestStart !== null && daysSinceLatestStart >= averageCycle
-    ? Math.floor(daysSinceLatestStart / averageCycle) + 1
+    ? Math.floor(daysSinceLatestStart / averageCycle)
     : 1;
   const nextEstimate = lastStart ? format(new Date(parseISO(lastStart).getTime() + projectedCyclesAhead * averageCycle * 86400000), "d MMM") : "Not enough data";
   const anchorStart = periodStarts.filter(start => start <= date).at(-1) ?? (lastStart && date >= lastStart ? lastStart : undefined);
