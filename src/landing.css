@@ -1,0 +1,28 @@
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500&family=Instrument+Sans:wght@400;600&display=swap");
+.lp { position: relative; overflow-x: clip; color: #263C32; font-family: "Instrument Sans", sans-serif; }
+.lp-stage { position: sticky; top: 0; height: 100svh; display: grid; place-items: center; overflow: hidden; pointer-events: none; }
+.lp-form, .lp-form > div { width: min(64vmin, 620px); aspect-ratio: 1; position: relative; }
+.lp-form > div { width: 100%; }
+.lp-form i { position: absolute; background: linear-gradient(140deg, #76515Fcc, #D8C6C966 55%, #A8B5A0bb); mix-blend-mode: multiply; }
+.lp-form b { position: absolute; inset: 38%; border-radius: 50%; }
+.lp-scenes { position: relative; margin-top: -100svh; }
+.lp button { font: 600 1rem "Instrument Sans", sans-serif; color: inherit; background: none; border: 0; padding: 12px 14px; cursor: pointer; }
+.lp button:focus-visible, .lp input:focus-visible { outline: 3px solid #76515F; outline-offset: 3px; }
+.lp nav { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; padding: 16px 5vw; }
+.lp .lp-mark { margin-right: auto; font: 500 2rem Fraunces, serif; }
+.lp section { min-height: 100svh; padding: 12svh 6vw; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+.lp h1, .lp h2 { font: 300 clamp(3rem, 8vw, 7.5rem)/0.98 Fraunces, serif; letter-spacing: -0.03em; max-width: 10ch; margin: 0 0 24px; }
+.lp h2 { font-size: clamp(2.5rem, 5.5vw, 5rem); }
+.lp p { font-size: 1.1rem; line-height: 1.6; max-width: 36ch; }
+.lp .lp-cta { background: #76515F; color: #F6F1E9; border-radius: 40px; padding: 16px 28px; }
+.lp section.lp-right { padding-left: 52vw; }
+.lp-phase { min-height: 34svh; }
+.lp-phase h3 { font: 500 2rem Fraunces, serif; margin: 0; }
+.lp-demo { background: #F6F1E9; padding: 28px; border-radius: 4px 48px 4px 4px; width: 100%; max-width: 440px; }
+.lp-demo button[aria-pressed="true"] { background: #263C32; color: #F6F1E9; border-radius: 30px; }
+.lp-demo label, .lp-demo input { display: block; width: 100%; margin-top: 16px; accent-color: #76515F; }
+.lp section.lp-end { align-items: center; text-align: center; color: #F6F1E9; text-shadow: 0 2px 24px #263C32; }
+@media (max-width: 760px) {
+  .lp section.lp-right { padding-left: 6vw; }
+  .lp-stage { opacity: 0.45; }
+}
