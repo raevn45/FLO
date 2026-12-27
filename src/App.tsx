@@ -12,6 +12,7 @@ import {
   format, isSameDay, isSameMonth, parseISO, startOfMonth, subMonths
 } from "date-fns";
 import { auth, db, firebaseConfigured, googleProvider } from "./firebase";
+import LandingPage from "./LandingPage";
 
 type DailyLog = {
   date: string; flow: string; symptoms: string[]; mood: string; energy: number;
@@ -41,6 +42,8 @@ const navItems: { id: Tab; label: string; icon: typeof LayoutDashboard; sub: str
 
 export default function App() {
   const [user, setUser] = useState<User | null>(null);
+  const [authReady, setAuthReady] = useState(false);
+  const [showLanding, setShowLanding] = useState(true);
   const [tab, setTab] = useState<Tab>("today");
   const [date, setDate] = useState(today);
   const [month, setMonth] = useState(startOfMonth(new Date()));
@@ -70,8 +73,11 @@ export default function App() {
   };
 
   useEffect(() => {
-    if (!auth) return;
-    return onAuthStateChanged(auth, setUser);
+    if (!auth) { setAuthReady(true); return; }
+    return onAuthStateChanged(auth, (nextUser) => {
+      setUser(nextUser);
+      setAuthReady(true);
+    });
   }, []);
 
   useEffect(() => {
@@ -215,6 +221,10 @@ export default function App() {
   }, [logs]);
 
   if (!firebaseConfigured) return <main className="setup-screen"><section className="setup-panel"><span className="wordmark">flo<span>.</span></span><p className="eyebrow">A MORE PERSONAL CYCLE JOURNAL</p><h1>Your space is almost ready.</h1><p>Add your Firebase web app values to <code>.env.local</code>, enable Google Authentication and create Firestore to begin.</p></section></main>;
+
+  if (!authReady) return <main className="landing-loading" aria-label="Loading FLO"><span className="loading-mark">flō.</span><span className="loading-orbit" /></main>;
+
+  if (!user && showLanding) return <LandingPage onEnter={() => setShowLanding(false)} onSignIn={() => setShowLanding(false)} />;
 
   if (!user) return <main className="auth-screen"><div className="auth-art"><div className="auth-orbit orbit-a"/><div className="auth-orbit orbit-b"/><div className="auth-stamp">YOUR BODY<br/>YOUR NOTES<br/>YOUR PACE</div><span className="auth-flower">✳</span></div><section className="auth-panel"><span className="wordmark">flo<span>.</span></span><p className="eyebrow">A PRIVATE SPACE TO NOTICE</p><h1>Get to know<br/><em>your rhythm.</em></h1><p>Track the details, keep the context, and build a picture of your cycle over time. No judgement. No noise.</p><button className="button button-dark" onClick={login}>Continue with Google <ArrowRight size={16}/></button><div className="auth-foot"><ShieldCheck size={15}/> Your records are stored in your private account.</div>{status && <p className="form-status">{status}</p>}</section></main>;
 
