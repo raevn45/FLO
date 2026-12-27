@@ -277,9 +277,9 @@ export default function App() {
             <div className="timeline-heading"><span>YOUR CYCLE PATH</span><b>{cycleDay ? "DAY " + cycleDay : "WAITING FOR A PERIOD START"}</b></div>
             <div className="timeline-track">
               <i className="timeline-menstrual" style={{ width: (periodLength / averageCycle * 100) + "%" }}/>
-              <i className="timeline-follicular" style={{ width: (Math.max(0, fertileWindowStart - periodLength) / averageCycle * 100) + "%" }}/>
-              <i className="timeline-ovulatory" style={{ width: (3 / averageCycle * 100) + "%" }}/>
-              <i className="timeline-luteal" style={{ width: (Math.max(0, averageCycle - estimatedOvulationDay - 1) / averageCycle * 100) + "%" }}/>
+              <i className="timeline-follicular" style={{ width: (Math.max(0, estimatedOvulationDay - periodLength - 1) / averageCycle * 100) + "%" }}/>
+              <i className="timeline-ovulatory" style={{ width: (1 / averageCycle * 100) + "%" }}/>
+              <i className="timeline-luteal" style={{ width: (Math.max(0, averageCycle - estimatedOvulationDay) / averageCycle * 100) + "%" }}/>
               {cycleDay && <span className="timeline-marker" style={{ left: (Math.min(100, (cycleDay - 1) / averageCycle * 100)) + "%" }}/>}
             </div>
             <div className="timeline-labels"><span>Menstrual</span><span>Follicular</span><span>Ovulation estimate</span><span>Luteal</span></div>
