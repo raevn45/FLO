@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowRight, ArrowUpRight, Check, ChevronLeft, ChevronRight, Flower2, Leaf, LockKeyhole, Sparkles } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Check, ChevronLeft, ChevronRight, Flower2, Leaf, LockKeyhole, Sparkles } from "lucide-react";
 import "./LandingPage.css";
 
 type LandingPageProps = {
@@ -7,13 +7,6 @@ type LandingPageProps = {
   onSignIn: () => void;
 };
 
-const scenes = [
-  { id: 0, number: "01", label: "A different way to notice" },
-  { id: 1, number: "02", label: "The rhythm" },
-  { id: 2, number: "03", label: "The everyday" },
-  { id: 3, number: "04", label: "The patterns" },
-  { id: 4, number: "05", label: "Your space" },
-];
 
 const moods = ["Grounded", "Okay", "Tender", "Bright"];
 const demoSymptoms = ["Cramps", "Low energy", "Headache"];
