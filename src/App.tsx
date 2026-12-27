@@ -181,7 +181,11 @@ export default function App() {
     : null;
   const averageCycle = personalAverage ?? cycleLength;
   const lastStart = periodStarts.at(-1);
-  const nextEstimate = lastStart ? format(new Date(parseISO(lastStart).getTime() + averageCycle * 86400000), "d MMM") : "Not enough data";
+  const daysSinceLatestStart = lastStart ? differenceInCalendarDays(parseISO(today), parseISO(lastStart)) : null;
+  const projectedCyclesAhead = daysSinceLatestStart !== null && daysSinceLatestStart >= averageCycle
+    ? Math.floor(daysSinceLatestStart / averageCycle) + 1
+    : 1;
+  const nextEstimate = lastStart ? format(new Date(parseISO(lastStart).getTime() + projectedCyclesAhead * averageCycle * 86400000), "d MMM") : "Not enough data";
   const anchorStart = periodStarts.filter(start => start <= date).at(-1) ?? (lastStart && date >= lastStart ? lastStart : undefined);
   const daysFromLastStart = anchorStart ? differenceInCalendarDays(parseISO(date), parseISO(anchorStart)) : null;
   const cycleDay = daysFromLastStart === null ? null : (daysFromLastStart % averageCycle) + 1;
@@ -226,7 +230,7 @@ export default function App() {
           <div className="cycle-orbit-card">
             <div className="orbit-kicker">YOUR CYCLE · ESTIMATED</div>
             <div className="cycle-orbit"><div className="orbit-track"/><div className="orbit-progress" style={{ "--cycle-progress": ((cycleDay || 1) / Math.max(averageCycle, 1) * 100) + "%" } as CSSProperties}/><div className="orbit-core"><span>DAY</span><strong>{cycleDay && cycleDay > 0 ? cycleDay : "—"}</strong><small>OF ~{averageCycle}</small></div><span className="orbit-dot orbit-dot-a"/><span className="orbit-dot orbit-dot-b"/><span className="orbit-dot orbit-dot-c"/></div>
-            <div className="orbit-phase">{phaseLabel}</div><div className="orbit-caption">{lastStart ? "Last logged period start · " + format(parseISO(lastStart), "d MMM yyyy") : "Log your first period start to begin."}</div>
+            <div className="orbit-phase">{phaseLabel}</div><div className="orbit-caption">{cycleIntervals.length ? "Based on " + cycleIntervals.length + " recorded cycle interval" + (cycleIntervals.length === 1 ? "" : "s") : "Using your saved cycle-length estimate until more starts are logged."}<br/>{lastStart ? "Last period start · " + format(parseISO(lastStart), "d MMM yyyy") : "Log your first period start to begin."}</div>
           </div>
           <div className="masthead-index"><span>01 / TODAY</span><span>SCROLL TO EXPLORE ↓</span></div>
         </section>
