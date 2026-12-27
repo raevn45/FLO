@@ -219,6 +219,7 @@ export default function App() {
   if (!user) return <main className="auth-screen"><div className="auth-art"><div className="auth-orbit orbit-a"/><div className="auth-orbit orbit-b"/><div className="auth-stamp">YOUR BODY<br/>YOUR NOTES<br/>YOUR PACE</div><span className="auth-flower">✳</span></div><section className="auth-panel"><span className="wordmark">flo<span>.</span></span><p className="eyebrow">A PRIVATE SPACE TO NOTICE</p><h1>Get to know<br/><em>your rhythm.</em></h1><p>Track the details, keep the context, and build a picture of your cycle over time. No judgement. No noise.</p><button className="button button-dark" onClick={login}>Continue with Google <ArrowRight size={16}/></button><div className="auth-foot"><ShieldCheck size={15}/> Your records are stored in your private account.</div>{status && <p className="form-status">{status}</p>}</section></main>;
 
   return <div className="flo-app redesign-shell">
+    <div className="scroll-meter" aria-hidden="true"/>
     <header className="app-header">
       <button className="brand-lockup" onClick={() => setTab("today")} aria-label="FLO home"><span className="brand-symbol">f</span><span>flo<span>.</span></span></button>
       <nav className="top-navigation" aria-label="Main navigation">{navItems.map(item => { const Icon = item.icon; return <button key={item.id} className={tab === item.id ? "top-nav-link active" : "top-nav-link"} onClick={() => setTab(item.id)}><Icon size={16}/><span>{item.label}</span></button>; })}</nav>
@@ -271,6 +272,17 @@ export default function App() {
             <div className="phase-ribbon-detail"><span>OVULATION ESTIMATE</span><b>{ovulationEstimate}</b></div>
             <div className="phase-ribbon-detail"><span>ESTIMATED FERTILE WINDOW</span><b>{fertileWindowEstimate}</b></div>
             <p>Calendar-based estimates only. Ovulation is not confirmed by cycle dates.</p>
+          </div>
+          <div className="cycle-timeline">
+            <div className="timeline-heading"><span>YOUR CYCLE PATH</span><b>{cycleDay ? "DAY " + cycleDay : "WAITING FOR A PERIOD START"}</b></div>
+            <div className="timeline-track">
+              <i className="timeline-menstrual" style={{ width: (periodLength / averageCycle * 100) + "%" }}/>
+              <i className="timeline-follicular" style={{ width: (Math.max(0, fertileWindowStart - periodLength) / averageCycle * 100) + "%" }}/>
+              <i className="timeline-ovulatory" style={{ width: (3 / averageCycle * 100) + "%" }}/>
+              <i className="timeline-luteal" style={{ width: (Math.max(0, averageCycle - estimatedOvulationDay - 1) / averageCycle * 100) + "%" }}/>
+              {cycleDay && <span className="timeline-marker" style={{ left: (Math.min(100, (cycleDay - 1) / averageCycle * 100)) + "%" }}/>}
+            </div>
+            <div className="timeline-labels"><span>Menstrual</span><span>Follicular</span><span>Ovulation estimate</span><span>Luteal</span></div>
           </div>
         </section>
         <section className="checkin-section" id="today-checkin">
