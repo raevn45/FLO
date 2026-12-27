@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { onAuthStateChanged, signInWithPopup, signOut, type User } from "firebase/auth";
 import { collection, deleteDoc, doc, getDocs, orderBy, query, setDoc } from "firebase/firestore";
 import {
@@ -225,7 +225,7 @@ export default function App() {
           </div>
           <div className="cycle-orbit-card">
             <div className="orbit-kicker">YOUR CYCLE · ESTIMATED</div>
-            <div className="cycle-orbit"><div className="orbit-track"/><div className="orbit-progress" style={{ "--cycle-progress": ((cycleDay || 1) / Math.max(averageCycle, 1) * 100) + "%" } as React.CSSProperties}/><div className="orbit-core"><span>DAY</span><strong>{cycleDay && cycleDay > 0 ? cycleDay : "—"}</strong><small>OF ~{averageCycle}</small></div><span className="orbit-dot orbit-dot-a"/><span className="orbit-dot orbit-dot-b"/><span className="orbit-dot orbit-dot-c"/></div>
+            <div className="cycle-orbit"><div className="orbit-track"/><div className="orbit-progress" style={{ "--cycle-progress": ((cycleDay || 1) / Math.max(averageCycle, 1) * 100) + "%" } as CSSProperties}/><div className="orbit-core"><span>DAY</span><strong>{cycleDay && cycleDay > 0 ? cycleDay : "—"}</strong><small>OF ~{averageCycle}</small></div><span className="orbit-dot orbit-dot-a"/><span className="orbit-dot orbit-dot-b"/><span className="orbit-dot orbit-dot-c"/></div>
             <div className="orbit-phase">{phaseLabel}</div><div className="orbit-caption">{lastStart ? "Last logged period start · " + format(parseISO(lastStart), "d MMM yyyy") : "Log your first period start to begin."}</div>
           </div>
           <div className="masthead-index"><span>01 / TODAY</span><span>SCROLL TO EXPLORE ↓</span></div>
